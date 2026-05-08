@@ -3,6 +3,7 @@ from tkinter import filedialog, messagebox
 from PIL import Image, ImageTk
 import cv2
 
+from image_processor import ImageProcessor
 
 class FindDifferenceApp:
     def __init__(self):
@@ -16,6 +17,9 @@ class FindDifferenceApp:
 
         self.original_photo = None
         self.modified_photo = None
+
+        self.image_processor = ImageProcessor()
+        self.differences = []
 
         self.setup_gui()
 
@@ -124,29 +128,18 @@ class FindDifferenceApp:
             return
 
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        image = self.resize_image(image, max_width=500, max_height=400)
+        image = self.image_processor.resize_image(image, max_width=500, max_height=400)
 
         self.original_image = image.copy()
-        self.modified_image = image.copy()
+        self.modified_image, self.differences = self.image_processor.create_modified_image(
+            self.original_image
+        )
 
         self.display_images()
 
-        self.status_label.config(text="Image loaded successfully.")
+        self.status_label.config(text="Image loaded successfully. Find the 5 differences.")
         self.counter_label.config(text="Remaining: 5    Mistakes: 0 / 3")
 
-    def resize_image(self, image, max_width, max_height):
-        height, width = image.shape[:2]
-
-        scale_width = max_width / width
-        scale_height = max_height / height
-        scale = min(scale_width, scale_height)
-
-        new_width = int(width * scale)
-        new_height = int(height * scale)
-
-        resized_image = cv2.resize(image, (new_width, new_height))
-
-        return resized_image
 
     def display_images(self):
         original_pil = Image.fromarray(self.original_image)
